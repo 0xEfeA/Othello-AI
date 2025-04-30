@@ -1,15 +1,13 @@
-public class Joueur {
-    private char name;
-    private boolean noir;
-    private boolean blanc;
+public abstract class Joueur {
+    protected String name;
+    protected Jeu jeu;
 
-    public void Joueur(char nom){
-        this.name= nom;
-        this.noir = false;
-        this.blanc = false;
+    public Joueur(String name,Jeu jeu) {
+        this.name = name;
+        this.jeu=jeu;
     }
 
-    public char getName() {
+    public String getName() {
         return name;
     }
 }

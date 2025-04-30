@@ -4,7 +4,7 @@ public class Action {
     private int ligne;
     private int column;
 
-    public void  Action(Joueur player,Etat etat,int l, int c){
+    public void  Action(Joueur player, Etat etat, int l, int c){
 
     }
 }
