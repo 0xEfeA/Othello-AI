@@ -1,7 +1,7 @@
 public class Affichage {
-
+    private char[][] grille = new char[8][8];
     public char[][] InitGrille(){
-        char[][] grille = new char[8][8];
+
         for (int i = 0; i < 8; i++) {
             for (int j = 0; j < 8; j++) {
                 // Case d4
@@ -28,5 +28,13 @@ public class Affichage {
         }
 
     return grille;
+    }
+
+    public void Afficher(char[][] grille){
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                System.out.print(grille[i][j] + " ");
+            }
+        }
     }
 }
