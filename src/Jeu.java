@@ -24,6 +24,12 @@ public class Jeu {
 
     }
 
+    public boolean estCaseVide(int l, int c) {
+        return this.grille[l][c] == '.';
+    }
+
+
+
 
 
 }
