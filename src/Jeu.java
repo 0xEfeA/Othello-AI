@@ -17,5 +17,13 @@ public class Jeu {
         return grille;
     }
 
+    public void modifGrille(char c, int ligne, int colonne) {
+        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
+        assert c == 'B' || c == 'N': "Le coups doit être noir ou blanc";
+        grille[ligne][colonne] = c;
+
+    }
+
+
 
 }

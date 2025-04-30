@@ -10,6 +10,16 @@ class JeuTest {
         Affichage affichage = new Affichage();
         affichage.Afficher(jeu.getGrille());
     }
+    @Test
+    void testModif(){
+        Jeu jeu = new Jeu();
+        Affichage affichage = new Affichage();
+        affichage.Afficher(jeu.getGrille());
+        jeu.modifGrille('B',0,0);
+        jeu.modifGrille('B',3,4);
+        affichage.Afficher(jeu.getGrille());
+
+    }
 
 
 }
