@@ -1,0 +1,34 @@
+package graphique;
+
+public class Affichage {
+
+    public char[][] InitGrille(){
+        char[][] grille = new char[8][8];
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                // Case d4
+                if (i == 4 && j == 4) {
+                    grille[i][j] = 'B';
+                }
+                // Case e4
+                else if(i == 4&& j == 5){
+                    grille[i][j] = 'N';
+                }
+                // Case d5
+                else if(i == 5 && j == 4){
+                    grille[i][j] = 'N';
+                }
+                // Case e5
+                else if(i == 5 && j == 5){
+                    grille[i][j] = 'B';
+
+                }else {
+                grille[i][j] = '.';
+            }
+        }
+
+        }
+
+    return grille;
+    }
+}
