@@ -1,4 +1,4 @@
- public abstract class Joueur {
+public abstract class Joueur {
     protected String name;
     protected Jeu jeu;
 

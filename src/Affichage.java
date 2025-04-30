@@ -39,7 +39,7 @@ public class Affichage {
         System.out.println();
 
         for (int i = 0; i < 8; i++) {
-            //Affichage numéro colonne
+            //Affica
             System.out.print(i+1 +" ");
 
             for (int j = 0; j < 8; j++) {

@@ -1,7 +1,6 @@
-
 public class Action {
     private Joueur joueuer;
-   // private Etat etat;
+    private Etat etat;
     private int ligne;
     private int column;
 
