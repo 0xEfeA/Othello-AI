@@ -1,5 +1,3 @@
-package graphique;
-
 public class Affichage {
 
     public char[][] InitGrille(){

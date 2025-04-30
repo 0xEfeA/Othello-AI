@@ -1,5 +1,3 @@
-package logique;
-import graphique.Affichage.*;
 
 public class Jeu {
 
