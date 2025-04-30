@@ -37,4 +37,21 @@ public class Affichage {
             }
         }
     }
+
+    public void afficheGrille(char[][] grille) {
+        System.out.print("  ");
+        for (int j = 0; j < grille[0].length; j++) {
+            System.out.print((char)('a' + j) + " ");
+        }
+        System.out.println();
+
+        for (int i = 0; i < grille.length; i++) {
+            System.out.print((8 - i) + " ");
+            for (int j = 0; j < grille[i].length; j++) {
+                System.out.print(grille[i][j] + " ");
+            }
+            System.out.println();
+        }
+    }
+
 }
