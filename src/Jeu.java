@@ -33,6 +33,7 @@ public class Jeu {
         if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
             return;
         }
+        //Switch du tour du joueur
         if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
             this.tourJoueur = "Blanc";
         }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
@@ -62,9 +63,12 @@ public class Jeu {
         if (l < 0 || l >= 8 || c < 0 || c >= 8 || !estCaseVide(l, c)) {
             return true;
         }
+        char couleur =' ';
+        if(getTourJoueur().equals("Noir")){
+            couleur = 'B';
+        }else{couleur = 'N';}
 
-        if (getTourJoueur().equals("Noir")) { // SI le joueur noir joue
-            // Boucle qui verifie ver la gauche
+            // Boucle qui verifie vers la gauche
             for (int i = 1; i < 8; i++) {
                 if (c - i < 0) { // Cas où on arrive a la fin de la matrice
                     break;
@@ -72,7 +76,7 @@ public class Jeu {
                 if (grille[l][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l][c - i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -86,7 +90,7 @@ public class Jeu {
                 if (grille[l][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l][c + i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -99,7 +103,7 @@ public class Jeu {
                 if (grille[l + i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l + i][c] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l + i][c] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -112,7 +116,7 @@ public class Jeu {
                 if (grille[l - i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l - i][c] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l - i][c] ==couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -125,7 +129,7 @@ public class Jeu {
                 if (grille[l - i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l - i][c - i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l - i][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -138,7 +142,7 @@ public class Jeu {
                 if (grille[l - i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l - i][c + i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l - i][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -151,7 +155,7 @@ public class Jeu {
                 if (grille[l + i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l + i][c - i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l + i][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
@@ -164,119 +168,11 @@ public class Jeu {
                 if (grille[l + i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
                     break;
                 }
-                if (grille[l + i][c + i] == 'N') { // Cas où on revient sur un pion de notre couleur
+                if (grille[l + i][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
                     if (i > 1) return false;//Cas où il y a au moins une pièce adverse
                     else break;
                 }
             }
-        }
-
-        if (getTourJoueur().equals("Blanc")) { // SI le joueur blanc joue
-            // Boucle qui verifie ver la gauche
-            for (int i = 1; i < 8; i++) {
-                if (c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l][c - i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie vers la droite
-            for (int i = 1; i < 8; i++) {
-                if (c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l][c + i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers le bas
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie vers le haut
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers en haut a gauche
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0 || c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c - i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie vers en haut a droite
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0 || c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c + i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers en bas a gauche
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7 || c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c - i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie en bas a droite
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7 || c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c + i] == 'B') { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-        }
 
         return true;
     }
