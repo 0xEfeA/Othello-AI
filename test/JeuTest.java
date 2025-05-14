@@ -29,6 +29,7 @@ class JeuTest {
         affichage.Afficher(jeu.getGrille());
         System.out.println(jeu.getTourJoueur());
         jeu.afficherCoupPossible();
+        affichage.Afficher(jeu.getGrille());
     }
 
     @Test
@@ -39,6 +40,7 @@ class JeuTest {
         affichage.Afficher(jeu.getGrille());
         System.out.println(jeu.getTourJoueur());
         jeu.afficherCoupPossible();
+        affichage.Afficher(jeu.getGrille());
     }
 
 

@@ -280,6 +280,7 @@ public class Jeu {
        System.out.print("Coups Possibles à jouer: ");
        for(int[] c : getCoupsPossibles()){
            System.out.print("(" + c[0] + "," +c[1] + ")");
+           grille[c[0]][c[1]] = '*';
        }
    }
 }
