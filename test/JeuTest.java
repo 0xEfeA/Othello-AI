@@ -17,8 +17,8 @@ class JeuTest {
         Jeu jeu = new Jeu();
         Affichage affichage = new Affichage();
         affichage.Afficher(jeu.getGrille());
-        jeu.modifGrille(2,4);
-        jeu.modifGrille(5,3);
+        jeu.modifGrille(2,3);
+        jeu.modifGrille(3,4);
         affichage.Afficher(jeu.getGrille());
     }
 
@@ -28,21 +28,18 @@ class JeuTest {
         Affichage affichage = new Affichage();
         affichage.Afficher(jeu.getGrille());
         System.out.println(jeu.getTourJoueur());
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(Arrays.deepToString(jeu.getCoupsPossibles()));
+        jeu.afficherCoupPossible();
     }
+
     @Test
-    void testSwitch(){
+    void testCoupsPossible2(){
         Jeu jeu = new Jeu();
         Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        jeu.modifGrille(2,3);
+        jeu.modifGrille(3,2);
         affichage.Afficher(jeu.getGrille());
         System.out.println(jeu.getTourJoueur());
-
-        System.out.println(Arrays.deepToString(jeu.getCoupsPossibles()));
-
-
+        jeu.afficherCoupPossible();
     }
+
 
 }

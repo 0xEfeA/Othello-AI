@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 
 public class Jeu {
 
@@ -6,7 +7,7 @@ public class Jeu {
     private int nbBlanc;
     // Couleur du joueur qui joue
     private String tourJoueur;
-    private int[][] CoupsPossibles;// Tableau de 64 couples (x,y)
+    private ArrayList<int[]> CoupsPossibles;// Tableau de 64 couples (x,y)
     private int nbCoupsPossibles;
 
     public Jeu(){
@@ -15,8 +16,8 @@ public class Jeu {
         nbNoir = 2;
         nbBlanc = 2;
         tourJoueur = "Noir";
-        CoupsPossibles = new int[64][2];
-        nbCoupsPossibles = 0;
+        CoupsPossibles = new ArrayList<>();
+        nbCoupsPossibles= 0;
     }
 
     public char[][] getGrille() {
@@ -191,9 +192,7 @@ public class Jeu {
         for (int l=0; l<8 ; l++){
             for (int c=0; c<8; c++){
                 if(!estIllicite(l,c)){ // Si coup licite on stock (l,c) dans coup
-                    CoupsPossibles[this.nbCoupsPossibles][0] = l;
-                    CoupsPossibles[this.nbCoupsPossibles][1] = c;
-                    nbCoupsPossibles++;
+                    CoupsPossibles.add(new int[]{l,c});
                 }
             }
         }
@@ -203,10 +202,16 @@ public class Jeu {
      * Calcul les coups possible et les renvoie
      * @return tableau 2D des coups possibles
      */
-    public int[][] getCoupsPossibles() {
+    public ArrayList<int[]> getCoupsPossibles() {
         calculCoupPossibles();
         return CoupsPossibles;
+    }
 
+    /**
+     * Calcul le nombre d'ensemble de successeurs
+     */
+    public int getNbCoupsPossibles() {
+        return CoupsPossibles.size();
     }
 
     /**
@@ -266,7 +271,19 @@ public class Jeu {
     public char getCase(int l, int c){
         return grille[l][c];
         }
-    }
+
+
+    /**
+     * Function to string pour agfficher les successeurs
+      */
+   public void afficherCoupPossible(){
+       for(int[] c : getCoupsPossibles()){
+           System.out.print("(" + c[0] + "," +c[1] + ")");
+       }
+   }
+}
+
+
 
 
 
