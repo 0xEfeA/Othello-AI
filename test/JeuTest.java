@@ -42,6 +42,19 @@ class JeuTest {
         jeu.afficherCoupPossible();
         affichage.Afficher(jeu.getGrille());
     }
+    @Test
+    void testSwitch(){
+        Jeu jeu = new Jeu();
+        Affichage affichage = new Affichage();
+        affichage.Afficher(jeu.getGrille());
+        jeu.modifGrille(2,3);
+        affichage.Afficher(jeu.getGrille());
+        System.out.println(jeu.getTourJoueur());
+
+        jeu.afficherCoupPossible();
+
+    }
+
 
 
 }

@@ -3,5 +3,9 @@ public class Main {
         Affichage affichage = new Affichage();
         char[][] grille = affichage.InitGrille();
         affichage.Afficher(grille);
+        /**
+         * Jeu à 2 joueurs
+         */
+
     }
 }
