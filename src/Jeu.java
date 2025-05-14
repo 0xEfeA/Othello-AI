@@ -38,7 +38,7 @@ public class Jeu {
         }else {
             couleur = 'B';
         }
-
+        //a
         assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
         grille[ligne][colonne] = couleur;
         switchPion(ligne,colonne);
