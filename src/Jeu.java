@@ -25,7 +25,6 @@ public class Jeu {
 
     /**
      * Permet de jouer un coup
-     * @param c couleur du joueur
      * @param ligne ligne case
      * @param colonne colonne case
      */
