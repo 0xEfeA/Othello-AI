@@ -277,8 +277,9 @@ public class Jeu {
      * Function to string pour agfficher les successeurs
       */
    public void afficherCoupPossible(){
+       System.out.print("Coups Possibles à jouer: ");
        for(int[] c : getCoupsPossibles()){
-           System.out.print("Coups Possibles à jouer: (" + c[0] + "," +c[1] + ")");
+           System.out.print("(" + c[0] + "," +c[1] + ")");
        }
    }
 }
