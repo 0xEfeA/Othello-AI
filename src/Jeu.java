@@ -29,17 +29,24 @@ public class Jeu {
      * @param ligne ligne case
      * @param colonne colonne case
      */
-    public void modifGrille(char c, int ligne, int colonne) {
+    public void modifGrille( int ligne, int colonne) {
         if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
             return;
         }
+        char couleur = ' ';
+        if(getTourJoueur().equals("Noir")) {
+            couleur = 'N';
+        }else {
+            couleur = 'B';
+        }
+
+        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
+        grille[ligne][colonne] = couleur;
+        switchPion(ligne,colonne);
         //Switch du tour du joueur
         if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
             this.tourJoueur = "Blanc";
         }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
-        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
-        assert c == 'B' || c == 'N': "Le coups doit être noir ou blanc";
-        grille[ligne][colonne] = c;
 
     }
 
@@ -65,8 +72,8 @@ public class Jeu {
         }
         char couleur =' ';
         if(getTourJoueur().equals("Noir")){
-            couleur = 'B';
-        }else{couleur = 'N';}
+            couleur = 'N';
+        }else{couleur = 'B';}
 
             // Boucle qui verifie vers la gauche
             for (int i = 1; i < 8; i++) {
@@ -203,6 +210,64 @@ public class Jeu {
 
     }
 
+    /**
+     * Switch les pions par les miens (appelé uniquement après test que le coup est licite)
+     * @param l
+     * @param c
+     */
+    public void switchPion(int l, int c){
+        char couleurJoueur = ' ';
+        char couleurOppose = ' ';
+        if(getTourJoueur().equals("Noir")){
+            couleurJoueur = 'N';
+            couleurOppose = 'B';
+
+        }else{couleurOppose = 'N';
+            couleurJoueur = 'B';
+        }
+        //vers la droite
+        while (getCase(l+1,c)==couleurOppose){
+            grille[l+1][c]=couleurJoueur;
+        }
+        //vers la gauche
+        while (getCase(l-1,c)==couleurOppose){
+            grille[l-1][c]=couleurJoueur;
+        }
+        //vers le haut
+        while (getCase(l,c+1)==couleurOppose){
+            grille[l][c+1]=couleurJoueur;
+        }
+        //vers le bas
+        while (getCase(l,c-1)==couleurOppose){
+            grille[l][c-1]=couleurJoueur;
+        }
+        //en haut à gauche
+        while (getCase(l-1,c-1)==couleurOppose){
+            grille[l-1][c-1]=couleurJoueur;
+        }
+        //En haut à droite
+        while (getCase(l+1,c+1)==couleurOppose){
+            grille[l+1][c+1]=couleurJoueur;
+        }//En bas à gauche
+        while (getCase(l-1,c-1)==couleurOppose){
+            grille[l-1][c-1]=couleurJoueur;
+        }//En bas à droite
+        while (getCase(l-1,c+1)==couleurOppose){
+            grille[l-1][c+1]=couleurJoueur;
+        }
+        }
+
+
+    /**
+     * Renvoie la case (l,c)
+     * @param l
+     * @param c
+     * @return
+     */
+    public char getCase(int l, int c){
+        return grille[l][c];
+        }
     }
+
 
 
