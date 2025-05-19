@@ -1,7 +1,9 @@
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 public class Jeu {
-
+    private int scoreNoir ;
+    private int scoreBlanc;
     private char[][] grille ;
     private int nbNoir;
     private int nbBlanc;
@@ -18,6 +20,8 @@ public class Jeu {
         tourJoueur = "Noir";
         CoupsPossibles = new ArrayList<>();
         nbCoupsPossibles= 0;
+        scoreNoir = 2;
+        scoreBlanc = 2;
     }
 
     public char[][] getGrille() {
@@ -189,6 +193,7 @@ public class Jeu {
      *sous la forme d'un couple 2D (l,c)
      */
     public  void    calculCoupPossibles(){
+        CoupsPossibles.clear();//Clear au début pour éviter accumulation
         for (int l=0; l<8 ; l++){
             for (int c=0; c<8; c++){
                 if(!estIllicite(l,c)){ // Si coup licite on stock (l,c) dans coup
@@ -219,48 +224,161 @@ public class Jeu {
      * @param l
      * @param c
      */
-    public void switchPion(int l, int c){
-        char couleurJoueur = ' ';
-        char couleurOppose = ' ';
+    public void switchPion(int l, int c) {
+        char joueur=' ';
+        char adversaire =' ';
         if(getTourJoueur().equals("Noir")){
-            couleurJoueur = 'N';
-            couleurOppose = 'B';
+            joueur='N';
+            adversaire='B';
+        }else{joueur='B';
+        adversaire='N';}
+        grille[l][c]=joueur; // On place le pion qui vient d'être joué avant de SWITCH
+        ArrayList<int[]> aSwitcher = new ArrayList<>();
+        for (int i = 1; i < 8; i++) {
+            int mouvement = c-i; // vers la gauche
+            if(mouvement<0){ //si on atteint le bord
+                break;
+            }
+            if(grille[l][mouvement]==adversaire){
+                aSwitcher.add(new int[]{l,mouvement});// On stock ce pion pour le switcher
+            } else if (grille[l][mouvement]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
 
-        }else{couleurOppose = 'N';
-            couleurJoueur = 'B';
-        }
-        //vers la droite
-        while (getCase(l+1,c)==couleurOppose){
-            grille[l+1][c]=couleurJoueur;
-        }
-        //vers la gauche
-        while (getCase(l-1,c)==couleurOppose){
-            grille[l-1][c]=couleurJoueur;
-        }
-        //vers le haut
-        while (getCase(l,c+1)==couleurOppose){
-            grille[l][c+1]=couleurJoueur;
-        }
-        //vers le bas
-        while (getCase(l,c-1)==couleurOppose){
-            grille[l][c-1]=couleurJoueur;
-        }
-        //en haut à gauche
-        while (getCase(l-1,c-1)==couleurOppose){
-            grille[l-1][c-1]=couleurJoueur;
-        }
-        //En haut à droite
-        while (getCase(l+1,c+1)==couleurOppose){
-            grille[l+1][c+1]=couleurJoueur;
-        }//En bas à gauche
-        while (getCase(l-1,c-1)==couleurOppose){
-            grille[l-1][c-1]=couleurJoueur;
-        }//En bas à droite
-        while (getCase(l-1,c+1)==couleurOppose){
-            grille[l-1][c+1]=couleurJoueur;
-        }
-        }
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvement = c+i; // vers la droite
+            if(mouvement>7){ //si on atteint le bord
+                break;
+            }
+            if(grille[l][mouvement]==adversaire){
+                aSwitcher.add(new int[]{l,mouvement});// On stock ce pion pour le switcher
+            } else if (grille[l][mouvement]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
 
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvement = l-i; // vers le bas
+            if(mouvement<0){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvement][c]==adversaire){
+                aSwitcher.add(new int[]{mouvement,c});// On stock ce pion pour le switcher
+            } else if (grille[mouvement][c]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvement = l+i; // vers le haut
+            if(mouvement>7){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvement][c]==adversaire){
+                aSwitcher.add(new int[]{mouvement,c});// On stock ce pion pour le switcher
+            } else if (grille[mouvement][c]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvementVertical = l-i; // vers le bas
+            int mouvementHorizontal = c-i; //vers la gauche
+            if(mouvementHorizontal<0){
+                break;
+            }
+            if(mouvementVertical<0){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
+                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
+            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvementVertical = l-i; // vers le bas
+            int mouvementHorizontal = c+i; //vers la gauche
+            if(mouvementHorizontal>7){
+                break;
+            }
+            if(mouvementVertical<0){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
+                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
+            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvementVertical = l+i; // vers le bas
+            int mouvementHorizontal = c-i; //vers la gauche
+            if(mouvementHorizontal<0){
+                break;
+            }
+            if(mouvementVertical>7){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
+                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
+            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }aSwitcher.clear();
+        for (int i = 1; i < 8; i++) {
+            int mouvementVertical = l+i; // vers le bas
+            int mouvementHorizontal = c+i; //vers la gauche
+            if(mouvementHorizontal>7){
+                break;
+            }
+            if(mouvementVertical>7){ //si on atteint le bord
+                break;
+            }
+            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
+                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
+            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
+                for (int[] pion : aSwitcher) {
+                    grille[pion[0]][pion[1]]=joueur;
+                }
+                break;
+            }else {
+
+                break;}
+        }
+    }
 
     /**
      * Renvoie la case (l,c)
@@ -280,9 +398,54 @@ public class Jeu {
        System.out.print("Coups Possibles à jouer: ");
        for(int[] c : getCoupsPossibles()){
            System.out.print("(" + c[0] + "," +c[1] + ")");
-           grille[c[0]][c[1]] = '*';
+               //grille[c[0]][c[1]] = '*';
        }
    }
+
+    /**
+     * Renvoie le score du joueur noir
+     * @return
+     */
+   public int getScoreNoir(){
+       int score = 0;
+       for (int l=0; l<8; l++){
+           for (int c=0; c<8; c++){
+               if(grille[l][c] == 'N'){
+                   score++;
+               }
+           }
+       }
+       return score;
+
+   }
+
+    /**
+     * Renvoie le score du joueur blanc
+     * @return
+     */
+    public int getScoreBlanc(){
+        int score = 0;
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if(grille[l][c] == 'B'){
+                    score++;
+                }
+            }
+        }
+        return score;
+
+    }
+
+    public void nettoyerGrille(){
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if(grille[l][c] == '*'){
+                    grille[l][c]='.';
+                }
+            }
+        }
+    }
+
 }
 
 

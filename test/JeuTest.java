@@ -54,6 +54,18 @@ class JeuTest {
         jeu.afficherCoupPossible();
 
     }
+    @Test
+    void testChangementjoueur(){
+        Jeu jeu = new Jeu();
+        Affichage affichage = new Affichage();
+        affichage.Afficher(jeu.getGrille());
+        System.out.println(jeu.getTourJoueur());
+        jeu.modifGrille(2,3);
+        affichage.Afficher(jeu.getGrille());
+        System.out.println(jeu.getTourJoueur());
+        jeu.modifGrille(2,2);
+    affichage.Afficher(jeu.getGrille());
+    }
 
 
 
