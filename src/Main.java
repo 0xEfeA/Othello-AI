@@ -31,7 +31,7 @@ public class Main {
                 System.out.println("Le coup joué est illicite! Réessayer!");
                 continue;
             }
-                        jeu.modifGrille(ligne, colonne);
+            jeu.modifGrille(ligne, colonne);
 
 
         }

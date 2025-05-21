@@ -1,5 +1,6 @@
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Jeu {
     private int scoreNoir ;
@@ -403,10 +404,10 @@ public class Jeu {
    }
 
     /**
-     * Renvoie le score du joueur noir
+     * calcul le score du joueur noir
      * @return
      */
-   public int getScoreNoir(){
+   public void calculScoreNoir(){
        int score = 0;
        for (int l=0; l<8; l++){
            for (int c=0; c<8; c++){
@@ -415,15 +416,16 @@ public class Jeu {
                }
            }
        }
-       return score;
+       scoreNoir = score;
+
 
    }
 
     /**
-     * Renvoie le score du joueur blanc
+     * calcul le score du joueur blanc
      * @return
      */
-    public int getScoreBlanc(){
+    public void calculScoreBlanc(){
         int score = 0;
         for (int l=0; l<8; l++){
             for (int c=0; c<8; c++){
@@ -432,8 +434,24 @@ public class Jeu {
                 }
             }
         }
-        return score;
+        scoreBlanc = score;
 
+    }
+
+    /**
+     * renvoie score noir
+     * @return
+     */
+    public int getScoreNoir(){
+        return scoreNoir;
+    }
+
+    /**
+     * renvoie score blanc
+     * @return
+     */
+    public int getScoreBlanc(){
+        return scoreBlanc;
     }
 
     public void nettoyerGrille(){
@@ -444,6 +462,28 @@ public class Jeu {
                 }
             }
         }
+    }
+
+    public double  evaluation(int profondeur, char[][] grille){
+        ArrayList<int[]> successeurs = this.getCoupsPossibles();
+        String joueurActuel = getTourJoueur();
+        if (successeurs.isEmpty()){ //Etat final
+            if(getScoreNoir()==getScoreBlanc()){ // Match nul
+                return 0;
+            } else if (getScoreNoir()>getScoreBlanc()) { //joueur gagne
+                return Double.POSITIVE_INFINITY;
+            }else { // Machine gagne
+                return Double.NEGATIVE_INFINITY;
+
+            }
+        }
+        if (profondeur==0){
+            return eval0()
+        }
+    }
+
+    public int eval0(char[][] grille){
+
     }
 
 }
