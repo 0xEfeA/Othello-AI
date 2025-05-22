@@ -46,13 +46,34 @@ public class Jeu {
         }
         //a
         assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
-        grille[ligne][colonne] = couleur;
+this.grille[ligne][colonne] = couleur;
         switchPion(ligne,colonne);
         //Switch du tour du joueur
         if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
             this.tourJoueur = "Blanc";
         }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
 
+    }
+
+    public char[][] jouerCoup(int ligne, int colonne, char[][] grille) {
+        if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
+            return grille;
+        }
+        char couleur = ' ';
+        if(getTourJoueur().equals("Noir")) {
+            couleur = 'N';
+        }else {
+            couleur = 'B';
+        }
+        //a
+        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
+        grille[ligne][colonne] = couleur;
+        switchPion(ligne,colonne);
+        //Switch du tour du joueur
+        if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
+            this.tourJoueur = "Blanc";
+        }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
+        return grille;
     }
 
     public boolean estCaseVide(int l, int c) {
@@ -204,6 +225,22 @@ public class Jeu {
         }
     }
 
+    /**
+     * Renvoie les successeurs d'un état en parametre
+     * @param grille
+     * @return
+     */
+    public ArrayList<int[]> calculCoupPossibles(char[][]grille){
+        ArrayList<int[]> coups = new ArrayList();
+        for (int l=0; l<8 ; l++){
+            for (int c=0; c<8; c++){
+                if(!estIllicite(l,c)){ // Si coup licite on stock (l,c) dans coup
+                    coups.add(new int[]{l,c});
+                }
+            }
+        }
+        return coups;
+    }
     /**
      * Calcul les coups possible et les renvoie
      * @return tableau 2D des coups possibles
@@ -464,8 +501,14 @@ public class Jeu {
         }
     }
 
+    /**
+     * Evaluation
+     * @param profondeur
+     * @param grille
+     * @return
+     */
     public double  evaluation(int profondeur, char[][] grille){
-        ArrayList<int[]> successeurs = this.getCoupsPossibles();
+        ArrayList<int[]> successeurs = calculCoupPossibles(grille);
         String joueurActuel = getTourJoueur();
         if (successeurs.isEmpty()){ //Etat final
             if(getScoreNoir()==getScoreBlanc()){ // Match nul
@@ -478,14 +521,72 @@ public class Jeu {
             }
         }
         if (profondeur==0){
-            return eval0()
+            return eval0(grille);
         }
+        double score_max;
+        double score_min;
+        if (joueurActuel.equals("Blanc")){
+            score_max = Double.NEGATIVE_INFINITY;
+            for (int[] s : successeurs) {
+                score_max = Math.max(score_max, evaluation(profondeur-1, jouerCoup(s[0],s[1],grille)));
+            }
+            return score_max;
+        }else {
+            score_min = Double.POSITIVE_INFINITY;
+            for (int[] s : successeurs) {
+                score_min = Math.min(score_min, evaluation(profondeur-1, jouerCoup(s[0],s[1],grille)));
+            }
+            return score_min;
+
+        }
+
     }
 
+    /**
+     * Eval0 renvoie un score évaluant l'état actuel
+     * @param grille
+     * @return int
+     */
     public int eval0(char[][] grille){
+        String joueurActuel = getTourJoueur();
+        char couleurActuel = ' ';
+        char couleurAdv =' ';
+        if (joueurActuel.equals("Noir")){
+            couleurActuel = 'N';
+            couleurAdv = 'B';
+        }else {couleurActuel = 'B';
+        couleurAdv = 'N';
+        }
+        int pionJoueur = 0;
+        int pionAdversaire = 0;
+
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if (grille[l][c]==couleurActuel){
+                    pionJoueur++;
+                }else if (grille[l][c]==couleurAdv){
+                    pionAdversaire++;
+                }
+            }
+        }
+        return pionJoueur-pionAdversaire;
+    }
+    public char[][] minimax(char[][] grille, int profondeur){
+        ArrayList<int[]> successeurs = calculCoupPossibles(grille);
+        double  score_max = Double.NEGATIVE_INFINITY;
+        char[][] etat_sortie = grille.clone();
+        double score= 0;
+        for (int[] s : successeurs) {
+            score = evaluation(profondeur,grille);
+            if (score>score_max){
+                score_max = score;
+                etat_sortie = jouerCoup(s[0],s[1],grille);
+            }
+        }
+        return etat_sortie;
+
 
     }
-
 }
 
 

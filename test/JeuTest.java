@@ -67,6 +67,13 @@ class JeuTest {
     affichage.Afficher(jeu.getGrille());
     }
 
-
+    @Test
+    void testMinmax(){
+        Jeu jeu = new Jeu();
+        Affichage affichage = new Affichage();
+        affichage.Afficher(jeu.getGrille());
+        char[][] sortieMinmax = jeu.minimax(jeu.getGrille(),4);
+        affichage.Afficher(sortieMinmax);
+    }
 
 }
