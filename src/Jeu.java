@@ -1,221 +1,200 @@
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Objects;
 
 public class Jeu {
+    private Etat grille = new Etat(); ;
+    private Joueur noir;
+    private Joueur blanc;
+    private ArrayList<int[]> CoupsPossibles;
     private int scoreNoir ;
     private int scoreBlanc;
-    private char[][] grille ;
-    private int nbNoir;
-    private int nbBlanc;
-    // Couleur du joueur qui joue
-    private String tourJoueur;
-    private ArrayList<int[]> CoupsPossibles;// Tableau de 64 couples (x,y)
-    private int nbCoupsPossibles;
 
-    public Jeu(){
-        Affichage affichage = new Affichage();
-        grille = affichage.InitGrille();
-        nbNoir = 2;
-        nbBlanc = 2;
-        tourJoueur = "Noir";
+    /**
+     * Constructeur
+     */
+    public Jeu() {
+        initGrille();
+        this.noir = new JoueurNoir();
+        this.blanc =new JoueurBlanc();
         CoupsPossibles = new ArrayList<>();
-        nbCoupsPossibles= 0;
-        scoreNoir = 2;
-        scoreBlanc = 2;
-    }
-
-    public char[][] getGrille() {
-        return grille;
+        this.scoreNoir = 2;
+        this.scoreBlanc = 2;
     }
 
     /**
-     * Permet de jouer un coup
-     * @param ligne ligne case
-     * @param colonne colonne case
+     * Function pour afficher le grille
      */
-    public void modifGrille( int ligne, int colonne) {
-        if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
+    public void afficherGrilleDuJeu(){
+        grille.afficherEtat();
+    }
+
+    public Etat getGrille() {
+        return grille;
+    }
+
+    public Joueur getNoir() {
+        return noir;
+    }
+
+    public Joueur getBlanc() {
+        return blanc;
+    }
+
+    /**
+     * Function pour initialiser le grille
+     */
+    private void initGrille(){
+        grille.modifEtat(3,3,'B');
+        grille.modifEtat(3,4,'N');
+        grille.modifEtat(4,3,'N');
+        grille.modifEtat(4,4,'B');
+    }
+
+    /**
+     * Function pour modifier une case du grille
+     */
+    public void modifGrille(int ligne,int column){
+        if (estIllicite(ligne, column)) { // Cas où on veut joueur un coup illicite
             return;
         }
-        char couleur = ' ';
-        if(getTourJoueur().equals("Noir")) {
-            couleur = 'N';
-        }else {
-            couleur = 'B';
-        }
-        //a
-        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
-this.grille[ligne][colonne] = couleur;
-        switchPion(ligne,colonne);
-        //Switch du tour du joueur
-        if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
-            this.tourJoueur = "Blanc";
-        }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
-
-    }
-
-    public char[][] jouerCoup(int ligne, int colonne, char[][] grille) {
-        if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
-            return grille;
-        }
-        char couleur = ' ';
-        if(getTourJoueur().equals("Noir")) {
-            couleur = 'N';
-        }else {
-            couleur = 'B';
-        }
-        //a
-        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
-        grille[ligne][colonne] = couleur;
-        switchPion(ligne,colonne);
-        //Switch du tour du joueur
-        if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
-            this.tourJoueur = "Blanc";
-        }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
-        return grille;
-    }
-
-    public boolean estCaseVide(int l, int c) {
-        return this.grille[l][c] == '.';
-    }
-
-    public String getTourJoueur() {
-        return tourJoueur;
+        char caractere= getTourJoueur();
+        grille.modifEtat(ligne, column, caractere);
+        switchPion(ligne, column);
+        switchTour(); //switch tour du joueur
     }
 
     /**
-     *  Renvoie si le coup est illicite ou non
-     * @param l
-     * @param c
-     * @return
+     * Function pour determiner si un cas est vide ou pas
      */
+    public boolean estCaseVide(int l, int c) {
+        return grille.getEtat()[l][c] == '.';
+    }
 
+    /**
+     * Vérifie si un coup est non valide selon le joueur courant.
+     * Retourne true si le coup est illicite, false sinon.
+     */
     public boolean estIllicite(int l, int c) {
-        // Case hors matrice ou déja occupée
+        // verifie si la case est en dehors de la grille ou déjà occupée
         if (l < 0 || l >= 8 || c < 0 || c >= 8 || !estCaseVide(l, c)) {
+            return true; // Coup illicite
+        }
+
+        // détermine le pion du joueur courant
+        char joueurCourant;
+        if (noir.isJoueurQuiJoue()) {
+            joueurCourant = 'N';
+        } else if (blanc.isJoueurQuiJoue()) {
+            joueurCourant = 'B';
+        } else {
+            // Cas ou aucun joueur ne joue
             return true;
         }
-        char couleur =' ';
-        if(getTourJoueur().equals("Noir")){
-            couleur = 'N';
-        }else{couleur = 'B';}
 
-            // Boucle qui verifie vers la gauche
-            for (int i = 1; i < 8; i++) {
-                if (c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-                // sinon c'est un pion adverse, on continue
-            }
-            // Boucle qui vérifie vers la droite
-            for (int i = 1; i < 8; i++) {
-                if (c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers le bas
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie vers le haut
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c] ==couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers en haut a gauche
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0 || c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie vers en haut a droite
-            for (int i = 1; i < 8; i++) {
-                if (l - i < 0 || c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l - i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l - i][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui verifie vers en bas a gauche
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7 || c - i < 0) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c - i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c - i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
-            // Boucle qui vérifie en bas a droite
-            for (int i = 1; i < 8; i++) {
-                if (l + i > 7 || c + i > 7) { // Cas où on arrive a la fin de la matrice
-                    break;
-                }
-                if (grille[l + i][c + i] == '.') { // Cas ou on a pas de pion de couleur opposé
-                    break;
-                }
-                if (grille[l + i][c + i] == couleur) { // Cas où on revient sur un pion de notre couleur
-                    if (i > 1) return false;//Cas où il y a au moins une pièce adverse
-                    else break;
-                }
-            }
+        // détermine le pion de l'adversaire
+        char adversaire = (joueurCourant == 'N') ? 'B' : 'N';
 
+        // Toutes les 8 directions possibles autour d'une case
+        int[][] directions = {
+                {-1, -1}, //haut-gauche
+                {-1,  0}, //haut
+                {-1,  1}, //haut-droite
+                { 0, -1}, //gauche
+                { 0,  1}, //droite
+                { 1, -1}, //bas-gauche
+                { 1,  0}, //bas
+                { 1,  1}  //bas-droite
+        };
+
+        // parcours de chaque direction
+        for (int[] dir : directions) {
+            int dx = dir[0];
+            int dy = dir[1];
+
+            //première case dans la direction (doit contenir un pion adverse)
+            int x1 = l + dx;
+            int y1 = c + dy;
+
+            //deuxième case dans la même direction (doit contenir un pion du joueur courant)
+            int x2 = x1 + dx;
+            int y2 = y1 + dy;
+
+            //vérifie que les deux cases sont bien dans la grille
+            if (x1 >= 0 && x1 < 8 && y1 >= 0 && y1 < 8 && x2 >= 0 && x2 < 8 && y2 >= 0 && y2 < 8) {
+                //lire le contenu des deux cases
+                char case1 = grille.getEtat()[x1][y1]; // case adjacente
+                char case2 = grille.getEtat()[x2][y2]; // case après
+
+                // Vérifie l'encerclement cad adversaire suivi par joueur courant
+                if (case1 == adversaire && case2 == joueurCourant) {
+                    return false; // Coup valide car un pion adverse est encerclé
+                }
+            }
+        }
+
+        // Si aucune direction ne permet un encerclement, le coup est illicite
         return true;
     }
+
+    /**
+     * Change les pions adverses encerclés par le pion placé en (l, c)
+     * selon la règle d'encerclement simple (un pion adverse adjacent
+     * suivi par un pion du joueur courant dans la même direction).
+     */
+    public void switchPion(int l, int c) {
+        char joueurCourant;
+        if (noir.isJoueurQuiJoue()) {
+            joueurCourant = 'N';
+        } else if (blanc.isJoueurQuiJoue()) {
+            joueurCourant = 'B';
+        } else {
+            return;
+        }
+
+        char adversaire = (joueurCourant == 'N') ? 'B' : 'N';
+
+        //toutes les directions autour de la case
+        int[][] directions = {
+                {-1, -1},
+                {-1,  0},
+                {-1,  1},
+                { 0, -1},
+                { 0,  1},
+                { 1, -1},
+                { 1,  0},
+                { 1,  1}
+        };
+
+        //parcours de chaque direction
+        for (int[] dir : directions) {
+            int dx = dir[0];
+            int dy = dir[1];
+
+            int x1 = l + dx;
+            int y1 = c + dy;
+            int x2 = x1 + dx;
+            int y2 = y1 + dy;
+
+            //vérifie que les deux cases sont valides dans la grille
+            if (x1 >= 0 && x1 < 8 && y1 >= 0 && y1 < 8 &&
+                    x2 >= 0 && x2 < 8 && y2 >= 0 && y2 < 8) {
+
+                char case1 = grille.getEtat()[x1][y1];
+                char case2 = grille.getEtat()[x2][y2];
+
+                if (case1 == adversaire && case2 == joueurCourant) {
+                    grille.modifEtat(x1,y1,joueurCourant);    // remplace le pion adverse adjacent par celui du joueur courant
+                }
+            }
+        }
+    }
+
 
     /**
      * Parcours toute la matrice stock tous les coups possibles pour le joueur actuel
      *sous la forme d'un couple 2D (l,c)
      */
-    public  void    calculCoupPossibles(){
-        CoupsPossibles.clear();//Clear au début pour éviter accumulation
+    private void calculCoupPossibles(){
+        CoupsPossibles.clear();
         for (int l=0; l<8 ; l++){
             for (int c=0; c<8; c++){
                 if(!estIllicite(l,c)){ // Si coup licite on stock (l,c) dans coup
@@ -225,22 +204,6 @@ this.grille[ligne][colonne] = couleur;
         }
     }
 
-    /**
-     * Renvoie les successeurs d'un état en parametre
-     * @param grille
-     * @return
-     */
-    public ArrayList<int[]> calculCoupPossibles(char[][]grille){
-        ArrayList<int[]> coups = new ArrayList();
-        for (int l=0; l<8 ; l++){
-            for (int c=0; c<8; c++){
-                if(!estIllicite(l,c)){ // Si coup licite on stock (l,c) dans coup
-                    coups.add(new int[]{l,c});
-                }
-            }
-        }
-        return coups;
-    }
     /**
      * Calcul les coups possible et les renvoie
      * @return tableau 2D des coups possibles
@@ -254,209 +217,27 @@ this.grille[ligne][colonne] = couleur;
      * Calcul le nombre d'ensemble de successeurs
      */
     public int getNbCoupsPossibles() {
+        calculCoupPossibles();
         return CoupsPossibles.size();
     }
-
-    /**
-     * Switch les pions par les miens (appelé uniquement après test que le coup est licite)
-     * @param l
-     * @param c
-     */
-    public void switchPion(int l, int c) {
-        char joueur=' ';
-        char adversaire =' ';
-        if(getTourJoueur().equals("Noir")){
-            joueur='N';
-            adversaire='B';
-        }else{joueur='B';
-        adversaire='N';}
-        grille[l][c]=joueur; // On place le pion qui vient d'être joué avant de SWITCH
-        ArrayList<int[]> aSwitcher = new ArrayList<>();
-        for (int i = 1; i < 8; i++) {
-            int mouvement = c-i; // vers la gauche
-            if(mouvement<0){ //si on atteint le bord
-                break;
-            }
-            if(grille[l][mouvement]==adversaire){
-                aSwitcher.add(new int[]{l,mouvement});// On stock ce pion pour le switcher
-            } else if (grille[l][mouvement]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvement = c+i; // vers la droite
-            if(mouvement>7){ //si on atteint le bord
-                break;
-            }
-            if(grille[l][mouvement]==adversaire){
-                aSwitcher.add(new int[]{l,mouvement});// On stock ce pion pour le switcher
-            } else if (grille[l][mouvement]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvement = l-i; // vers le bas
-            if(mouvement<0){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvement][c]==adversaire){
-                aSwitcher.add(new int[]{mouvement,c});// On stock ce pion pour le switcher
-            } else if (grille[mouvement][c]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvement = l+i; // vers le haut
-            if(mouvement>7){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvement][c]==adversaire){
-                aSwitcher.add(new int[]{mouvement,c});// On stock ce pion pour le switcher
-            } else if (grille[mouvement][c]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvementVertical = l-i; // vers le bas
-            int mouvementHorizontal = c-i; //vers la gauche
-            if(mouvementHorizontal<0){
-                break;
-            }
-            if(mouvementVertical<0){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
-                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
-            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvementVertical = l-i; // vers le bas
-            int mouvementHorizontal = c+i; //vers la gauche
-            if(mouvementHorizontal>7){
-                break;
-            }
-            if(mouvementVertical<0){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
-                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
-            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvementVertical = l+i; // vers le bas
-            int mouvementHorizontal = c-i; //vers la gauche
-            if(mouvementHorizontal<0){
-                break;
-            }
-            if(mouvementVertical>7){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
-                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
-            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }aSwitcher.clear();
-        for (int i = 1; i < 8; i++) {
-            int mouvementVertical = l+i; // vers le bas
-            int mouvementHorizontal = c+i; //vers la gauche
-            if(mouvementHorizontal>7){
-                break;
-            }
-            if(mouvementVertical>7){ //si on atteint le bord
-                break;
-            }
-            if(grille[mouvementVertical][mouvementHorizontal]==adversaire){
-                aSwitcher.add(new int[]{mouvementVertical,mouvementHorizontal});// On stock ce pion pour le switcher
-            } else if (grille[mouvementVertical][mouvementHorizontal]==joueur) {// quand on revient sur notre pion on switch tous ceux stockés
-                for (int[] pion : aSwitcher) {
-                    grille[pion[0]][pion[1]]=joueur;
-                }
-                break;
-            }else {
-
-                break;}
-        }
-    }
-
-    /**
-     * Renvoie la case (l,c)
-     * @param l
-     * @param c
-     * @return
-     */
-    public char getCase(int l, int c){
-        return grille[l][c];
-        }
-
-
-    /**
-     * Function to string pour agfficher les successeurs
-      */
-   public void afficherCoupPossible(){
-       System.out.print("Coups Possibles à jouer: ");
-       for(int[] c : getCoupsPossibles()){
-           System.out.print("(" + c[0] + "," +c[1] + ")");
-               //grille[c[0]][c[1]] = '*';
-       }
-   }
 
     /**
      * calcul le score du joueur noir
      * @return
      */
-   public void calculScoreNoir(){
-       int score = 0;
-       for (int l=0; l<8; l++){
-           for (int c=0; c<8; c++){
-               if(grille[l][c] == 'N'){
-                   score++;
-               }
-           }
-       }
-       scoreNoir = score;
+    public void calculScoreNoir(){
+        int score = 0;
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if(grille.getEtat()[l][c] == 'N'){
+                    score++;
+                }
+            }
+        }
+        scoreNoir = score;
 
 
-   }
+    }
 
     /**
      * calcul le score du joueur blanc
@@ -466,7 +247,7 @@ this.grille[ligne][colonne] = couleur;
         int score = 0;
         for (int l=0; l<8; l++){
             for (int c=0; c<8; c++){
-                if(grille[l][c] == 'B'){
+                if(grille.getEtat()[l][c] == 'B'){
                     score++;
                 }
             }
@@ -491,105 +272,44 @@ this.grille[ligne][colonne] = couleur;
         return scoreBlanc;
     }
 
-    public void nettoyerGrille(){
-        for (int l=0; l<8; l++){
-            for (int c=0; c<8; c++){
-                if(grille[l][c] == '*'){
-                    grille[l][c]='.';
-                }
-            }
+    /**
+     * Function to string pour agfficher les successeurs
+     */
+    public void afficherCoupPossible(){
+        System.out.print("Coups Possibles à jouer: ");
+        for(int[] c : getCoupsPossibles()){
+            System.out.print("(" + c[0] + "," +c[1] + ")");
+            //grille[c[0]][c[1]] = '*';
         }
     }
 
     /**
-     * Evaluation
-     * @param profondeur
-     * @param grille
+     * Fonction pour avoir le joueur qui jour(son tour)
      * @return
      */
-    public double  evaluation(int profondeur, char[][] grille){
-        ArrayList<int[]> successeurs = calculCoupPossibles(grille);
-        String joueurActuel = getTourJoueur();
-        if (successeurs.isEmpty()){ //Etat final
-            if(getScoreNoir()==getScoreBlanc()){ // Match nul
-                return 0;
-            } else if (getScoreNoir()>getScoreBlanc()) { //joueur gagne
-                return Double.POSITIVE_INFINITY;
-            }else { // Machine gagne
-                return Double.NEGATIVE_INFINITY;
-
-            }
+    public char getTourJoueur() {
+        if(noir.isJoueurQuiJoue()){
+            return 'N';
         }
-        if (profondeur==0){
-            return eval0(grille);
+        else{
+            return 'B';
         }
-        double score_max;
-        double score_min;
-        if (joueurActuel.equals("Blanc")){
-            score_max = Double.NEGATIVE_INFINITY;
-            for (int[] s : successeurs) {
-                score_max = Math.max(score_max, evaluation(profondeur-1, jouerCoup(s[0],s[1],grille)));
-            }
-            return score_max;
-        }else {
-            score_min = Double.POSITIVE_INFINITY;
-            for (int[] s : successeurs) {
-                score_min = Math.min(score_min, evaluation(profondeur-1, jouerCoup(s[0],s[1],grille)));
-            }
-            return score_min;
-
-        }
-
     }
 
     /**
-     * Eval0 renvoie un score évaluant l'état actuel
-     * @param grille
-     * @return int
+     * Fonction pour changer le tour du joueur.
+     * Inverse les états de isJoueurQuiJoue() pour noir et blanc.
      */
-    public int eval0(char[][] grille){
-        String joueurActuel = getTourJoueur();
-        char couleurActuel = ' ';
-        char couleurAdv =' ';
-        if (joueurActuel.equals("Noir")){
-            couleurActuel = 'N';
-            couleurAdv = 'B';
-        }else {couleurActuel = 'B';
-        couleurAdv = 'N';
+    private void switchTour() {
+        if (noir.isJoueurQuiJoue()) {
+            noir.setJoueurQuiJoue(false);
+            blanc.setJoueurQuiJoue(true);
+        } else if (blanc.isJoueurQuiJoue()) {
+            blanc.setJoueurQuiJoue(false);
+            noir.setJoueurQuiJoue(true);
         }
-        int pionJoueur = 0;
-        int pionAdversaire = 0;
-
-        for (int l=0; l<8; l++){
-            for (int c=0; c<8; c++){
-                if (grille[l][c]==couleurActuel){
-                    pionJoueur++;
-                }else if (grille[l][c]==couleurAdv){
-                    pionAdversaire++;
-                }
-            }
-        }
-        return pionJoueur-pionAdversaire;
     }
-    public char[][] minimax(char[][] grille, int profondeur){
-        ArrayList<int[]> successeurs = calculCoupPossibles(grille);
-        double  score_max = Double.NEGATIVE_INFINITY;
-        char[][] etat_sortie = grille.clone();
-        double score= 0;
-        for (int[] s : successeurs) {
-            score = evaluation(profondeur,grille);
-            if (score>score_max){
-                score_max = score;
-                etat_sortie = jouerCoup(s[0],s[1],grille);
-            }
-        }
-        return etat_sortie;
 
 
-    }
+
 }
-
-
-
-
-

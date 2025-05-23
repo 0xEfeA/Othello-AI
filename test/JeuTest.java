@@ -1,79 +1,67 @@
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class JeuTest {
+public class JeuTest {
 
-    @Test
-    void testAffichage() {
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-    }
-    @Test
-    void testModif(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        jeu.modifGrille(2,3);
-        jeu.modifGrille(3,4);
-        affichage.Afficher(jeu.getGrille());
+    private Jeu jeu;
+
+    @BeforeEach
+    public void setUp() {
+        jeu = new Jeu();
     }
 
     @Test
-    void testCoupsPossible(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(jeu.getTourJoueur());
-        jeu.afficherCoupPossible();
-        affichage.Afficher(jeu.getGrille());
+    public void testInitialGridSetup() {
+        assertEquals('B', jeu.getGrille().getEtat()[3][3]);
+        assertEquals('N', jeu.getGrille().getEtat()[3][4]);
+        assertEquals('N', jeu.getGrille().getEtat()[4][3]);
+        assertEquals('B', jeu.getGrille().getEtat()[4][4]);
     }
 
     @Test
-    void testCoupsPossible2(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        jeu.modifGrille(3,2);
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(jeu.getTourJoueur());
-        jeu.afficherCoupPossible();
-        affichage.Afficher(jeu.getGrille());
-    }
-    @Test
-    void testSwitch(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        jeu.modifGrille(2,3);
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(jeu.getTourJoueur());
-
-        jeu.afficherCoupPossible();
-
-    }
-    @Test
-    void testChangementjoueur(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(jeu.getTourJoueur());
-        jeu.modifGrille(2,3);
-        affichage.Afficher(jeu.getGrille());
-        System.out.println(jeu.getTourJoueur());
-        jeu.modifGrille(2,2);
-    affichage.Afficher(jeu.getGrille());
+    public void testCaseVide() {
+        assertTrue(jeu.estCaseVide(0, 0));
+        assertFalse(jeu.estCaseVide(3, 3)); //B
+        assertFalse(jeu.estCaseVide(3, 4)); //N
     }
 
     @Test
-    void testMinmax(){
-        Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
-        affichage.Afficher(jeu.getGrille());
-        char[][] sortieMinmax = jeu.minimax(jeu.getGrille(),4);
-        affichage.Afficher(sortieMinmax);
+    public void testIlliciteMoveOnOccupiedOrOutOfBounds() {
+        assertTrue(jeu.estIllicite(3, 3)); // déjà occupé
+        assertTrue(jeu.estIllicite(-1, 0)); //hors grille
+        assertTrue(jeu.estIllicite(8, 8)); //hors grille
     }
 
+    @Test
+    public void testValidMoveReturnsFalseIllicite() {
+        assertFalse(jeu.estIllicite(2, 3)); //devrait être licite pour noir
+    }
+
+    @Test
+    public void testSwitchPionChangesAdjacent() {
+
+        // Place temporairement un pion pour test
+        assertTrue(jeu.estCaseVide(2, 3));
+        jeu.modifGrille(2, 3);
+        jeu.switchPion(2, 3);
+
+        //le pion blanc adjacent (3,3) doit devenir noir
+        assertEquals('N', jeu.getGrille().getEtat()[3][3]);
+    }
+
+    @Test
+    public void testGetCoupsPossiblesInitial() {
+        ArrayList<int[]> coups = jeu.getCoupsPossibles();
+
+        //4 coups possibles à letat initial
+        assertEquals(4, coups.size());
+
+        // Vérifie que (2,3) est bien dedans
+        boolean contient23 = coups.stream().anyMatch(c -> c[0] == 2 && c[1] == 3);
+        assertTrue(contient23);
+    }
 }

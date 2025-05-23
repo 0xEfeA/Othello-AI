@@ -1,3 +1,5 @@
+package ancienneFichiers;
+
 public class Affichage {
     private char[][] grille = new char[8][8];
     void affichage() {
@@ -35,14 +37,14 @@ public class Affichage {
 
     public void Afficher(char[][] grille){
         System.out.print("   ");
-        //Affichage numéro ligne
+        //ancienneFichiers.Affichage numéro ligne
         for (int i = 0; i < 8; i++) {
             System.out.print(i +" ");
         }
         System.out.println();
 
         for (int i = 0; i < 8; i++) {
-            //Affichage numéro colonne
+            //ancienneFichiers.Affichage numéro colonne
             System.out.print(i +" ");
 
             for (int j = 0; j < 8; j++) {

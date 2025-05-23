@@ -4,19 +4,19 @@ import java.util.Scanner;
 public class Main {
     public static void main(String[] args) {
         Jeu jeu = new Jeu();
-        Affichage affichage = new Affichage();
+        //jeu.afficherGrilleDuJeu();
         Scanner scanner = new Scanner(System.in); //Pour récupérer les coups joués
 
         /**
-         * Jeu à 2 joueurs
+         * ancienneFichiers.Jeu à 2 joueurs
          */
         while(true){
             ArrayList<int[]> coups = jeu.getCoupsPossibles();
             if(coups.isEmpty()){//Quitte le jeu quand plus de successeurs
                 break;
             }
-            System.out.println("--------------Plateau de Jeu--------------------");
-            affichage.Afficher(jeu.getGrille());
+            System.out.println("--------------Plateau de ancienneFichiers.Jeu--------------------");
+            jeu.afficherGrilleDuJeu();
             System.out.println("--------------Coup possibles-----------------");
 
             jeu.afficherCoupPossible();
@@ -43,4 +43,5 @@ public class Main {
         }
         scanner.close();
     }
+
 }

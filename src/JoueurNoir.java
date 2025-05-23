@@ -1,7 +1,5 @@
-public class JoueurNoir extends Joueur{
-
-    public JoueurNoir(String name, Jeu jeu) {
-        super(name, jeu);
+public class JoueurNoir extends Joueur {
+    public JoueurNoir() {
+        super('N', true); // Noir commence
     }
-
 }
