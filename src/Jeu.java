@@ -5,8 +5,7 @@ public class Jeu {
     private Joueur noir;
     private Joueur blanc;
     private ArrayList<int[]> CoupsPossibles;
-    private int scoreNoir ;
-    private int scoreBlanc;
+
 
     /**
      * Constructeur
@@ -16,8 +15,6 @@ public class Jeu {
         this.noir = new JoueurNoir();
         this.blanc =new JoueurBlanc();
         CoupsPossibles = new ArrayList<>();
-        this.scoreNoir = 2;
-        this.scoreBlanc = 2;
     }
 
     /**
@@ -342,56 +339,6 @@ public class Jeu {
         return CoupsPossibles.size();
     }
 
-    /**
-     * calcul le score du joueur noir
-     * @return
-     */
-    public void calculScoreNoir(){
-        int score = 0;
-        for (int l=0; l<8; l++){
-            for (int c=0; c<8; c++){
-                if(grille.getEtat()[l][c] == 'N'){
-                    score++;
-                }
-            }
-        }
-        scoreNoir = score;
-
-
-    }
-
-    /**
-     * calcul le score du joueur blanc
-     * @return
-     */
-    public void calculScoreBlanc(){
-        int score = 0;
-        for (int l=0; l<8; l++){
-            for (int c=0; c<8; c++){
-                if(grille.getEtat()[l][c] == 'B'){
-                    score++;
-                }
-            }
-        }
-        scoreBlanc = score;
-
-    }
-
-    /**
-     * renvoie score noir
-     * @return
-     */
-    public int getScoreNoir(){
-        return scoreNoir;
-    }
-
-    /**
-     * renvoie score blanc
-     * @return
-     */
-    public int getScoreBlanc(){
-        return scoreBlanc;
-    }
 
     /**
      * Function to string pour agfficher les successeurs
@@ -430,6 +377,28 @@ public class Jeu {
             noir.setJoueurQuiJoue(true);
         }
     }
+
+    /**
+     * Eval0 renvoie un score évaluant l'état actuel
+     * @param etat l'état du jeu
+     * @param player le joueur actuel
+     * @return la différence de score entre le joueur et son adversaire
+     */
+    private int eval0(Etat etat, Joueur player) {
+        int pionJoueur;
+        int pionAdversaire;
+
+        if (player.getNom() == 'N') {
+            pionJoueur = etat.getNombreDeCasesNoir();
+            pionAdversaire = etat.getNombreDeCaseBlanc();
+        } else {
+            pionJoueur = etat.getNombreDeCaseBlanc();
+            pionAdversaire = etat.getNombreDeCasesNoir();
+        }
+
+        return pionJoueur - pionAdversaire;
+    }
+
 
 
 

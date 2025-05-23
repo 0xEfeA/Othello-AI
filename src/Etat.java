@@ -1,6 +1,7 @@
 public class Etat {
     private char[][] grille = new char[8][8] ;
-
+    private int NombreDeCasesNoir;
+    private int NombreDeCaseBlanc;
 
     /**
      * Constructor
@@ -64,4 +65,52 @@ public class Etat {
     public char[][] getEtat() {
         return grille;
     }
+
+
+    /**
+     * calcul le nombre de cases noir
+     * @return
+     */
+    private void calculNombreDeCaseNoir(){
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if(grille[l][c] == 'N'){
+                    NombreDeCasesNoir++;
+                }
+            }
+        }
+    }
+
+    /**
+     * calcul le nombre de cases blanc
+     * @return
+     */
+    private void calculNombreDeCaseBlanc(){
+        for (int l=0; l<8; l++){
+            for (int c=0; c<8; c++){
+                if(grille[l][c] == 'B'){
+                    NombreDeCaseBlanc++;
+                }
+            }
+        }
+    }
+
+    /**
+     * renvoie score noir
+     * @return
+     */
+    public int getNombreDeCasesNoir(){
+        calculNombreDeCaseNoir();
+        return NombreDeCasesNoir;
+    }
+
+    /**
+     * renvoie score blanc
+     * @return
+     */
+    public int getNombreDeCaseBlanc(){
+        calculNombreDeCaseBlanc();
+        return NombreDeCaseBlanc;
+    }
+
 }
