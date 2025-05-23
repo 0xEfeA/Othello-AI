@@ -8,14 +8,14 @@ public class Main {
         Scanner scanner = new Scanner(System.in); //Pour récupérer les coups joués
 
         /**
-         * ancienneFichiers.Jeu à 2 joueurs
+         * Jeu à 2 joueurs
          */
         while(true){
             ArrayList<int[]> coups = jeu.getCoupsPossibles();
             if(coups.isEmpty()){//Quitte le jeu quand plus de successeurs
                 break;
             }
-            System.out.println("--------------Plateau de ancienneFichiers.Jeu--------------------");
+            System.out.println("--------------Plateau de Jeu--------------------");
             jeu.afficherGrilleDuJeu();
             System.out.println("--------------Coup possibles-----------------");
 
