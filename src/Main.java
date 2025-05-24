@@ -93,7 +93,7 @@ public class Main {
                 jeu.afficherGrilleDuJeu();
 
                 System.out.println();
-                System.out.println("L'IA' a joué: (" + row + "," + column + ")");
+                System.out.println("L'IA a joué: (" + row + "," + column + ")");
                 System.out.println("C'EST A VOUS");
 
 
@@ -118,16 +118,102 @@ public class Main {
         System.out.println("--------------Score du jeu-----------------");
         System.out.println("Score blanc : " + jeu.getGrille().getNombreDeCaseBlanc() + "| Score noir : " + jeu.getGrille().getNombreDeCasesNoir());
         if (jeu.getGrille().getNombreDeCasesNoir() > jeu.getGrille().getNombreDeCaseBlanc()) {
-            System.out.println("Victoire du joueur noir");
+            System.out.println("Victoire du L'IA");
         } else {
-            System.out.println("Victoire du joueur blanc");
+            System.out.println("BRAVO VOUS AVEZ GAGNE !!!");
         }
         scanner.close();
     }
 
+
+    /**
+     * Jeu entre deux machines
+     *  L'IA est autonome
+     */
+    public static void jeuEntreDeuxMachines(){
+        Jeu jeu = new Jeu();
+
+        int row = -1 ;
+        int column = -1;
+
+        while(true) {
+            ArrayList<int[]> coups = jeu.getCoupsPossibles();
+            if (coups.isEmpty()) { // Quitte le jeu quand plus de successeurs
+                break;
+            }
+            boolean estTourIA1 = (jeu.getTourJoueur() == 'N');
+
+
+            if (estTourIA1) {
+                System.out.println();
+                int[] mainIA = jeu.minimax(4);
+                if (jeu.estIllicite(mainIA[0], mainIA[1])) {
+                    continue;
+                }
+
+                row = mainIA[0];
+                column= mainIA[1];
+
+                System.out.println("--------------Coup possibles-----------------");
+
+                jeu.afficherCoupPossible();
+                System.out.println();
+                jeu.modifGrille(mainIA[0], mainIA[1]);
+
+                try {
+                    Thread.sleep(2000); // Sleep for 2000 milliseconds = 2 seconds
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+
+
+                System.out.println("L'IA1 a joué: (" + row + "," + column + ")");
+
+                System.out.println();
+                System.out.println("--------------Plateau de Jeu--------------------");
+                jeu.afficherGrilleDuJeu();
+
+            } else {
+                System.out.println();
+                int[] mainIA = jeu.minimax(5);
+                if (jeu.estIllicite(mainIA[0], mainIA[1])) {
+                    continue;
+                }
+
+                row = mainIA[0];
+                column= mainIA[1];
+
+                System.out.println("--------------Coup possibles-----------------");
+
+                jeu.afficherCoupPossible();
+                System.out.println();
+
+                jeu.modifGrille(mainIA[0], mainIA[1]);
+                try {
+                    Thread.sleep(2000); // Sleep for 2000 milliseconds = 2 seconds
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+
+                System.out.println("L'IA2 a joué: (" + row + "," + column + ")");
+                System.out.println();
+                System.out.println("--------------Plateau de Jeu--------------------");
+                jeu.afficherGrilleDuJeu();
+            }
+        }
+        System.out.println("--------------Score du jeu-----------------");
+        System.out.println("Score blanc : " + jeu.getGrille().getNombreDeCaseBlanc() + "| Score noir : " + jeu.getGrille().getNombreDeCasesNoir());
+        if (jeu.getGrille().getNombreDeCasesNoir() > jeu.getGrille().getNombreDeCaseBlanc()) {
+            System.out.println("Victoire du L'IA noir");
+        } else {
+            System.out.println("Victoire du L'IA blanc");
+        }
+    }
+
     public static void main(String[] args) {
         //jeuEntreDeuxHumaines();
-        jeuEntreHumaineEtMachine();
+        //jeuEntreHumaineEtMachine();
+        jeuEntreDeuxMachines();
     }
 
 }
