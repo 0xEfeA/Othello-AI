@@ -18,6 +18,26 @@ public class Jeu {
     }
 
     /**
+     * Constructeur copie
+     */
+    public Jeu(Jeu autre) {
+        // Copy the Etat
+        this.grille = new Etat(autre.grille);
+
+        // Copy the players
+        this.noir = (autre.noir != null) ? new JoueurNoir((JoueurNoir) autre.noir) : null;
+        this.blanc = (autre.blanc != null) ? new JoueurBlanc((JoueurBlanc) autre.blanc) : null;
+
+        // Deep copy of the list of possible moves
+        this.CoupsPossibles = new ArrayList<>();
+        for (int[] move : autre.CoupsPossibles) {
+            this.CoupsPossibles.add(new int[]{move[0], move[1]});
+        }
+    }
+
+
+
+    /**
      * Function pour afficher le grille
      */
     public void afficherGrilleDuJeu(){
@@ -399,7 +419,174 @@ public class Jeu {
         return pionJoueur - pionAdversaire;
     }
 
+    /**
+     * Fonction qui renvoie le meilleur coup a jouer selon un etat du jeu
+     * @param profondeur le nombre de coups en avance
+     * @return
+     */
+    public int[] minimax(int profondeur) {
+        ArrayList<int[]> successeurs = getCoupsPossibles();
+        int scoreMax = Integer.MIN_VALUE;
+        int[] meilleurEtat = new int[0];
 
+        for (int[] coord : successeurs) {
+            Jeu copie = simulerEtat(this,coord);
+            int score = evaluation(profondeur, copie);
+            if (score >= scoreMax) {
+                meilleurEtat = new int[]{coord[0], coord[1]};
+                scoreMax = score;
+            }
+        }
+        return meilleurEtat;
+    }
+
+
+    /**
+     * applique un coup sur un état (Jeu) donné et renvoie le nouvel état(jeu) résultant.
+     * @param e L'état de départ
+     * @param coord Les coordonnées du coup
+     * @return Un nouvel état résultant après avoir joué le coup
+     */
+    private Jeu simulerEtat(Jeu jeu, int[] coord) {
+        // Copier l'état pour ne pas modifier l'original
+        Jeu nouvelEtat = new Jeu(jeu);
+
+        int ligne = coord[0];
+        int colonne = coord[1];
+
+        // Appliquer le coup
+        nouvelEtat.modifGrille(ligne, colonne);
+
+        return nouvelEtat;
+    }
+
+    /**
+     * Évalue récursivement un jeu
+     * @param profondeur La profondeur maximale de recherche
+     * @param jeu Le jeu actuel à évaluer
+     * @return Le score d'évaluation
+     */
+    public int evaluation(int profondeur, Jeu jeu) {
+        Etat etat = jeu.getGrille();
+
+        // Cas terminal : victoire, défaite ou nul
+        if (jeu.getTourJoueur() == 'N' && jeu.getNbCoupsPossibles() == 0 ) {
+            if (etat.getNombreDeCasesNoir() > etat.getNombreDeCaseBlanc()) {
+                return Integer.MAX_VALUE;
+            } else if (etat.getNombreDeCasesNoir() < etat.getNombreDeCaseBlanc()) {
+                return Integer.MIN_VALUE;
+            } else {
+                return 0;
+            }
+        }
+
+        // cas de base
+        if (profondeur == 0) {
+            return eval0(etat, noir); // noir = joueur machine
+        }
+
+        ArrayList<int[]> successeurs = jeu.getCoupsPossibles();
+        int bestScore;
+
+        if (jeu.getTourJoueur() == 'N') {
+            // Tour du joueur machine : maximiser
+            bestScore = Integer.MIN_VALUE;
+            for (int[] coord : successeurs) {
+                Jeu nouveauJeu = simulerEtat(jeu, coord); // simuler le jeu
+                int score = evaluation(profondeur - 1, nouveauJeu);
+                bestScore = Math.max(bestScore, score);
+            }
+        } else {
+            // Tour de l'adversaire : minimiser
+            bestScore = Integer.MAX_VALUE;
+            for (int[] coord : successeurs) {
+                Jeu nouveauJeu = simulerEtat(jeu, coord); // simuler le jeu
+                int score = evaluation(profondeur - 1, nouveauJeu);
+                bestScore = Math.min(bestScore, score);
+            }
+        }
+
+        return bestScore;
+    }
+
+    /**
+     * Function pour afficher le meilleur coup possible
+     * admettons le joueur Noir est assisté(IA)
+     */
+    public void afficherBestCoup(){
+        int[] best = minimax(4);
+        if (getTourJoueur() == 'N'){
+            System.out.println("Meilleure Coup possible de jouer est: (" + best[0] + "," + best[1] + ")");
+        }
+    }
+
+    /**
+     * Function pour afficher le meilleur coup possible
+     * admettons le joueur Noir est assisté(IA)
+     */
+    public void afficherBestCoupAvecElagage(){
+        int[] best = minimax_avec_elagage(4);
+        if (getTourJoueur() == 'N'){
+            System.out.println("Meilleure Coup(avec Elagage) possible de jouer est: (" + best[0] + "," + best[1] + ")");
+        }
+    }
+
+    public int evaluation_alpha_beta(int profondeur, Jeu jeu, int alpha, int beta) {
+        Etat etat = jeu.getGrille();
+
+        // Cas terminal : victoire, défaite ou nul
+        if (jeu.getTourJoueur() == 'N' && jeu.getNbCoupsPossibles() == 0) {
+            if (etat.getNombreDeCasesNoir() > etat.getNombreDeCaseBlanc()) return Integer.MAX_VALUE;
+            if (etat.getNombreDeCasesNoir() < etat.getNombreDeCaseBlanc()) return Integer.MIN_VALUE;
+            return 0;
+        }
+
+        if (profondeur == 0) return eval0(etat, noir);
+
+        ArrayList<int[]> successeurs = jeu.getCoupsPossibles();
+
+        if (jeu.getTourJoueur() == 'N') {
+            int scoreMax = Integer.MIN_VALUE;
+            for (int[] coord : successeurs) {
+                Jeu copie = simulerEtat(jeu, coord);
+                int score = evaluation_alpha_beta(profondeur - 1, copie, alpha, beta);
+                scoreMax = Math.max(scoreMax, score);
+                alpha = Math.max(alpha, scoreMax);
+                if (alpha >= beta) break; // coupure bêta
+            }
+            return scoreMax;
+        } else {
+            int scoreMin = Integer.MAX_VALUE;
+            for (int[] coord : successeurs) {
+                Jeu copie = simulerEtat(jeu, coord);
+                int score = evaluation_alpha_beta(profondeur - 1, copie, alpha, beta);
+                scoreMin = Math.min(scoreMin, score);
+                beta = Math.min(beta, scoreMin);
+                if (beta <= alpha) break; // coupure alpha
+            }
+            return scoreMin;
+        }
+    }
+
+    public int[] minimax_avec_elagage(int profondeur) {
+        ArrayList<int[]> successeurs = getCoupsPossibles();
+        int scoreMax = Integer.MIN_VALUE;
+        int[] meilleurCoup = new int[0];
+        int alpha = Integer.MIN_VALUE;
+        int beta = Integer.MAX_VALUE;
+
+        for (int[] coord : successeurs) {
+            Jeu copie = simulerEtat(this, coord);
+            int score = evaluation_alpha_beta(profondeur, copie, alpha, beta);
+            if (score > scoreMax) {
+                scoreMax = score;
+                meilleurCoup = new int[]{coord[0], coord[1]};
+            }
+            alpha = Math.max(alpha, scoreMax);
+        }
+
+        return meilleurCoup;
+    }
 
 
 }

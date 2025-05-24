@@ -55,26 +55,7 @@ public class JeuOld {
 
     }
 
-    public char[][] jouerCoup(int ligne, int colonne, char[][] grille) {
-        if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
-            return grille;
-        }
-        char couleur = ' ';
-        if(getTourJoueur().equals("Noir")) {
-            couleur = 'N';
-        }else {
-            couleur = 'B';
-        }
-        //a
-        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
-        grille[ligne][colonne] = couleur;
-        switchPion(ligne,colonne);
-        //Switch du tour du joueur
-        if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
-            this.tourJoueur = "Blanc";
-        }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
-        return grille;
-    }
+
 
     public boolean estCaseVide(int l, int c) {
         return this.grille[l][c] == '.';
@@ -586,6 +567,27 @@ public class JeuOld {
         return etat_sortie;
 
 
+    }
+
+    public char[][] jouerCoup(int ligne, int colonne, char[][] grille) {
+        if (estIllicite(ligne, colonne)) { // Cas où on veut joueur un coup illicite
+            return grille;
+        }
+        char couleur = ' ';
+        if(getTourJoueur().equals("Noir")) {
+            couleur = 'N';
+        }else {
+            couleur = 'B';
+        }
+        //a
+        assert ligne >= 0 && ligne< 8 && colonne >= 0 && colonne < 8 : " Le coup doit être joué dans les limites du jeu";
+        grille[ligne][colonne] = couleur;
+        switchPion(ligne,colonne);
+        //Switch du tour du joueur
+        if (tourJoueur.equals("Noir")) { // SI tour du noir tourjoueur devient blanc pour le prochain coup
+            this.tourJoueur = "Blanc";
+        }else{this.tourJoueur = "Noir";} //SI tour du blanc prochain tour est noir
+        return grille;
     }
 }
 

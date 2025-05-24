@@ -23,6 +23,20 @@ public class Main {
             System.out.println();
 
             System.out.println("Tour de "+jeu.getTourJoueur());
+
+
+            long startTime = System.nanoTime(); // Start timer
+            jeu.afficherBestCoup();
+            long endTime = System.nanoTime(); // End timer
+            long duration = endTime - startTime; // Duration in nanoseconds
+            System.out.println("Temps de calcul(sans elagage): " + (duration / 1_000_000) + " milliseconds");
+
+            long startTime2 = System.nanoTime(); // Start timer
+            jeu.afficherBestCoupAvecElagage();
+            long endTime2 = System.nanoTime(); // End timer
+            long duration2 = endTime2 - startTime2; // Duration in nanoseconds
+            System.out.println("Temps de calcul(avec elagage): " + (duration2 / 1_000_000) + " milliseconds");
+
             System.out.println("Entrez une ligne");
             int ligne = scanner.nextInt();
             System.out.println("Entrez une colonne");
@@ -36,8 +50,8 @@ public class Main {
 
         }
         System.out.println("--------------Score du jeu-----------------");
-        System.out.println("Score blanc : "+jeu.getScoreBlanc()+"| Score noir : "+jeu.getScoreNoir());
-        if(jeu.getScoreNoir() > jeu.getScoreBlanc()){
+        System.out.println("Score blanc : "+jeu.getGrille().getNombreDeCaseBlanc()+"| Score noir : "+jeu.getGrille().getNombreDeCasesNoir());
+        if(jeu.getGrille().getNombreDeCasesNoir() > jeu.getGrille().getNombreDeCaseBlanc()){
             System.out.println("Victoire du joueur noir");
         }else {System.out.println("Victoire du joueur blanc");
         }

@@ -7,6 +7,12 @@ public abstract class Joueur {
         this.joueurQuiJoue = joueurQuiJoue;
     }
 
+    public Joueur(Joueur autre) {
+        this.nom = autre.nom;
+        this.joueurQuiJoue = autre.joueurQuiJoue;
+    }
+
+
     public boolean isJoueurQuiJoue() {
         return joueurQuiJoue;
     }

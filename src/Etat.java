@@ -11,6 +11,18 @@ public class Etat {
     }
 
     /**
+     * constructeur de Copie
+     */
+    public Etat(Etat etat) {
+        this.grille = new char[8][8];
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                this.grille[i][j] = etat.grille[i][j];
+            }
+        }
+    }
+
+    /**
      * Function pour initialiser les cases d'un new etat
      * @return
      */
