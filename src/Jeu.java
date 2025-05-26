@@ -609,20 +609,15 @@ public class Jeu {
         return meilleurCoup;
     }
 
-    public int jouerIa(){
+    /**
+     * Simule le jeu entre 2 IA avec eval0 chosit dans le constructeur
+     */
+    public void jouerIa(){
         while (!getCoupsPossibles().isEmpty()) {
-            int[] coup = minimax_avec_elagage(profondeur);   // choisit via l’IA du joueur courant
+            int[] coup = minimax_avec_elagage(profondeur);
             modifGrille(coup[0], coup[1]);
         }
-        int scoreN = grille.getNombreDeCasesNoir();
-        int scoreB = grille.getNombreDeCaseBlanc();
-        if (scoreN > scoreB) {
-            return 1;
-        }
-        if (scoreB > scoreN)  {
-            return -1;
-        }
-        return 0;
+
     }
 
     /**
