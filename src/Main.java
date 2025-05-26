@@ -1,6 +1,6 @@
 import java.util.ArrayList;
 import java.util.Scanner;
-
+import java.time.*;
 public class Main {
 
     /**
@@ -146,7 +146,11 @@ public class Main {
 
             if (estTourIA1) {
                 System.out.println();
-                int[] mainIA = jeu.minimax(4);
+                Instant debut = Instant.now();
+                int[] mainIA = jeu.minimax_avec_elagage(10);
+                Instant fin = Instant.now();
+                Duration tempsCalcul = Duration.between(debut, fin);
+                System.out.println("Temps de calcul ia joueur noir : "+tempsCalcul.toMillis()+" ms");
                 if (jeu.estIllicite(mainIA[0], mainIA[1])) {
                     continue;
                 }
@@ -175,7 +179,11 @@ public class Main {
 
             } else {
                 System.out.println();
-                int[] mainIA = jeu.minimax(5);
+                Instant debut = Instant.now();
+                int[] mainIA = jeu.minimax_avec_elagage(10);
+                Instant fin = Instant.now();
+                Duration tempsCalcul = Duration.between(debut, fin);
+                System.out.println("temps de calcul ia blanc :" + tempsCalcul.toMillis()+" ms");
                 if (jeu.estIllicite(mainIA[0], mainIA[1])) {
                     continue;
                 }
