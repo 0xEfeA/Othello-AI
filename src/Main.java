@@ -131,8 +131,10 @@ public class Main {
      *  L'IA est autonome
      */
     public static void jeuEntreDeuxMachines(){
-        Jeu jeu = new Jeu();
 
+        Eval0 eval0Noir = new Eval0Naive();
+        Eval0 eval0Blanc = new Eval0Naive();
+        Jeu jeu = new Jeu(eval0Noir,eval0Blanc,4);
         int row = -1 ;
         int column = -1;
 
@@ -147,7 +149,7 @@ public class Main {
             if (estTourIA1) {
                 System.out.println();
                 Instant debut = Instant.now();
-                int[] mainIA = jeu.minimax_avec_elagage(10);
+                int[] mainIA = jeu.minimax_avec_elagage(1);
                 Instant fin = Instant.now();
                 Duration tempsCalcul = Duration.between(debut, fin);
                 System.out.println("Temps de calcul ia joueur noir : "+tempsCalcul.toMillis()+" ms");
@@ -180,7 +182,7 @@ public class Main {
             } else {
                 System.out.println();
                 Instant debut = Instant.now();
-                int[] mainIA = jeu.minimax_avec_elagage(10);
+                int[] mainIA = jeu.minimax_avec_elagage(5);
                 Instant fin = Instant.now();
                 Duration tempsCalcul = Duration.between(debut, fin);
                 System.out.println("temps de calcul ia blanc :" + tempsCalcul.toMillis()+" ms");

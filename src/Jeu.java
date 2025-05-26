@@ -5,6 +5,10 @@ public class Jeu {
     private Joueur noir;
     private Joueur blanc;
     private ArrayList<int[]> CoupsPossibles;
+    private Eval0 eval0Noir;
+    private Eval0 eval0Blanc;
+    private int profondeur;
+
 
 
     /**
@@ -16,6 +20,7 @@ public class Jeu {
         this.blanc =new JoueurBlanc();
         CoupsPossibles = new ArrayList<>();
     }
+
 
     /**
      * Constructeur copie
@@ -36,7 +41,13 @@ public class Jeu {
     }
 
 
+    public Jeu(Eval0 iaNoir,Eval0 iaBlanc, int profondeur){
+        this(); //Appel constructeur par défaut
+        this.eval0Blanc = iaBlanc;
+        this.profondeur = profondeur;
+        this.eval0Noir = iaNoir;
 
+    }
     /**
      * Function pour afficher le grille
      */
@@ -443,7 +454,7 @@ public class Jeu {
 
     /**
      * applique un coup sur un état (Jeu) donné et renvoie le nouvel état(jeu) résultant.
-     * @param e L'état de départ
+     * @param jeu L'état de départ
      * @param coord Les coordonnées du coup
      * @return Un nouvel état résultant après avoir joué le coup
      */
@@ -482,7 +493,11 @@ public class Jeu {
 
         // cas de base
         if (profondeur == 0) {
-            return eval0(etat, noir); // noir = joueur machine
+            if(getTourJoueur()=='N'){
+                return eval0Noir.eval0(etat,noir);
+            }else {
+                return eval0Blanc.eval0(etat,blanc);
+            }
         }
 
         ArrayList<int[]> successeurs = jeu.getCoupsPossibles();
@@ -541,7 +556,13 @@ public class Jeu {
             return 0;
         }
 
-        if (profondeur == 0) return eval0(etat, noir);
+        if (profondeur == 0) {
+            if(getTourJoueur()=='N'){
+                return eval0Noir.eval0(etat,noir);
+            }else {
+                return eval0Blanc.eval0(etat,blanc);
+            }
+        }
 
         ArrayList<int[]> successeurs = jeu.getCoupsPossibles();
 
@@ -588,5 +609,27 @@ public class Jeu {
         return meilleurCoup;
     }
 
+    public int jouerIa(){
+        while (!getCoupsPossibles().isEmpty()) {
+            int[] coup = minimax_avec_elagage(profondeur);   // choisit via l’IA du joueur courant
+            modifGrille(coup[0], coup[1]);
+        }
+        int scoreN = grille.getNombreDeCasesNoir();
+        int scoreB = grille.getNombreDeCaseBlanc();
+        if (scoreN > scoreB) {
+            return 1;
+        }
+        if (scoreB > scoreN)  {
+            return -1;
+        }
+        return 0;
+    }
+
+    /**
+     * Renvoie si le jeu est terminé
+     */
+    public boolean jeuTermine(){
+        return getCoupsPossibles().isEmpty();
+    }
 
 }
