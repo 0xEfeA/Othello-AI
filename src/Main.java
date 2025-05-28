@@ -218,7 +218,7 @@ public class Main {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         System.out.println("====================================");
-        System.out.println("         ♟ BIENVENUE AU JEU ♟       ");
+        System.out.println("   ♟ BIENVENUE AU JEU D'ORTHELLO ♟   ");
         System.out.println("====================================");
         System.out.println("1. Humain vs Humain");
         System.out.println("2. Humain vs IA");
@@ -245,10 +245,10 @@ public class Main {
                 jeuEntreDeuxMachines(elagage, profondeur);
                 break;
             case 0:
-                System.out.println("👋 Merci d'avoir joué !");
+                System.out.println("Au revoir, Merci d'avoir joué !");
                 break;
             default:
-                System.out.println("❌ Option invalide. Relancez le programme.");
+                System.out.println("Option invalide. Relancez le programme.");
         }
 
         scanner.close();

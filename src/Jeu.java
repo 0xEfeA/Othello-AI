@@ -89,6 +89,8 @@ public class Jeu {
         char caractere= getTourJoueur();
         grille.modifEtat(ligne, column, caractere);
         switchPion(ligne, column);
+        grille.setNombreDeSucc(getNbCoupsPossibles());
+        grille.setNombreDeSuccAdv(simulerEtatPourAvoirnombreDeSuccesurs(this));
         switchTour(); //switch tour du joueur
     }
 
@@ -471,6 +473,17 @@ public class Jeu {
         nouvelEtat.modifGrille(ligne, colonne);
 
         return nouvelEtat;
+    }
+
+    /**
+     * Fonction pour simuler un etat pour avoir le nombre de successeurs de jouer adversaire
+     */
+    private int simulerEtatPourAvoirnombreDeSuccesurs(Jeu jeu) {
+        // modifier le joueur qui joue
+        jeu.switchTour();
+        Jeu nouvelEtat = new Jeu(jeu);
+
+        return nouvelEtat.getNbCoupsPossibles();
     }
 
     /**

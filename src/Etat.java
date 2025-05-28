@@ -2,12 +2,16 @@ public class Etat {
     private char[][] grille = new char[8][8] ;
     private int NombreDeCasesNoir;
     private int NombreDeCaseBlanc;
+    private int nombreDeSucc;
+    private int nombreDeSuccAdv;
 
     /**
      * Constructor
      */
     public Etat(){
         this.etatInitial();
+        this.nombreDeSucc= 0;
+        this.nombreDeSuccAdv= 0;
     }
 
     /**
@@ -125,4 +129,19 @@ public class Etat {
         return NombreDeCaseBlanc;
     }
 
+    public int getNombreDeSucc() {
+        return nombreDeSucc;
+    }
+
+    public void setNombreDeSucc(int nombreDeSucc) {
+        this.nombreDeSucc = nombreDeSucc;
+    }
+
+    public int getNombreDeSuccAdv() {
+        return nombreDeSuccAdv;
+    }
+
+    public void setNombreDeSuccAdv(int nombreDeSuccAdv) {
+        this.nombreDeSuccAdv = nombreDeSuccAdv;
+    }
 }

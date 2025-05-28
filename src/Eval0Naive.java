@@ -16,6 +16,6 @@ public class Eval0Naive extends Eval0{
     }
     @Override
     public String getNom(){
-        return "Naive";
+        return "Eval0 Naive";
     }
 }
