@@ -7,10 +7,10 @@ class ComparaisonEvaluationTest {
     @Test
     void test() {
 
-        Eval0 eval0A = new Eval0Naive();
+        Eval0 eval0A = new Eval0Coefficient();
         Eval0 eval0B = new Eval0Naive();
         ComparaisonEvaluation0 comparer = new ComparaisonEvaluation0();
-        comparer.comparaisonParProfondeur(eval0A,eval0B,4);
+        comparer.comparaisonParProfondeur(eval0A,  eval0B,5);
 
     }
 
