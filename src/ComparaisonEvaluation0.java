@@ -6,9 +6,7 @@ public class ComparaisonEvaluation0 {
     private  int simualtionIa(Eval0 iaNoire,Eval0 iaBlanche , int profondeur){
 
         Jeu j = new Jeu(iaNoire,iaBlanche,profondeur);
-        while (!j.jeuTermine()){
-            j.jouerIa();
-        }
+        j.jouerIa();
         int scorenoir = j.getGrille().getNombreDeCasesNoir();
         int scoreBlanche = j.getGrille().getNombreDeCaseBlanc();
         if (scorenoir > scoreBlanche){
@@ -40,13 +38,14 @@ public class ComparaisonEvaluation0 {
 
         }
         if( total == 0 ){
-            System.out.println("Match nul entre "+ ianoir +"et "+iablanc);
+            System.out.println("Match nul entre "+ ianoir.getNom() +" et "+iablanc.getNom());
         }else if( total > 0 ){
             System.out.println("Victoire de "+ianoir.getNom()+" et score final "+total);
         }else {
             System.out.println("Victoire de "+iablanc.getNom()+" et score final "+total);
         }
     }
+
 
 
 

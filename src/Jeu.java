@@ -19,6 +19,8 @@ public class Jeu {
         this.noir = new JoueurNoir();
         this.blanc =new JoueurBlanc();
         CoupsPossibles = new ArrayList<>();
+        noir.setJoueurQuiJoue(true);
+        blanc.setJoueurQuiJoue(false);
     }
 
 
@@ -613,10 +615,15 @@ public class Jeu {
      * Simule le jeu entre 2 IA avec eval0 chosit dans le constructeur
      */
     public void jouerIa(){
-        while (!getCoupsPossibles().isEmpty()) {
-            int[] coup = minimax_avec_elagage(profondeur);
-            modifGrille(coup[0], coup[1]);
-        }
+       while (true){
+           ArrayList<int[]> successeurs = getCoupsPossibles();
+           if(successeurs.isEmpty()) {break;} //0 successeurs = partie finie
+           else {
+               int[] coup = minimax_avec_elagage(profondeur);
+               if (coup.length == 0) {break;} //Si minimax renvoie un tableau vide on quitte
+               modifGrille(coup[0], coup[1]);
+           }
+       }
 
     }
 
