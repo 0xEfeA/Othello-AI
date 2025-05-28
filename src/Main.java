@@ -26,18 +26,6 @@ public class Main {
 
             System.out.println("Tour de "+jeu.getTourJoueur());
 
-            long startTime = System.nanoTime(); // Start timer
-            jeu.afficherBestCoup();
-            long endTime = System.nanoTime(); // End timer
-            long duration = endTime - startTime; // Duration in nanoseconds
-            System.out.println("Temps de calcul(sans elagage): " + (duration / 1_000_000) + " milliseconds");
-
-            long startTime2 = System.nanoTime(); // Start timer
-            jeu.afficherBestCoupAvecElagage();
-            long endTime2 = System.nanoTime(); // End timer
-            long duration2 = endTime2 - startTime2; // Duration in nanoseconds
-            System.out.println("Temps de calcul(avec elagage): " + (duration2 / 1_000_000) + " milliseconds");
-
             System.out.println("Entrez une ligne");
             int ligne = scanner.nextInt();
             System.out.println("Entrez une colonne");
@@ -63,7 +51,7 @@ public class Main {
      * Jeu entre humaine et machine
      *  L'IA est autonome
      */
-    public static void jeuEntreHumaineEtMachine(){
+    public static void jeuEntreHumaineEtMachine(boolean elagage, int profondeur){
         Jeu jeu = new Jeu();
         Scanner scanner = new Scanner(System.in);
 
@@ -78,7 +66,14 @@ public class Main {
             boolean estTourIA = (jeu.getTourJoueur() == 'N');
 
             if (estTourIA) {
-                int[] mainIA = jeu.minimax(4);
+                int[] mainIA;
+                if(elagage){
+                    mainIA = jeu.minimax_avec_elagage(profondeur);
+                }
+                else{
+                     mainIA = jeu.minimax(profondeur);
+                }
+
                 if (jeu.estIllicite(mainIA[0], mainIA[1])) {
                     continue;
                 }
@@ -130,7 +125,7 @@ public class Main {
      * Jeu entre deux machines
      *  L'IA est autonome
      */
-    public static void jeuEntreDeuxMachines(){
+    public static void jeuEntreDeuxMachines(boolean elagage, int profondeur){
 
         Eval0 eval0Noir = new Eval0Naive();
         Eval0 eval0Blanc = new Eval0Naive();
@@ -149,7 +144,7 @@ public class Main {
             if (estTourIA1) {
                 System.out.println();
                 Instant debut = Instant.now();
-                int[] mainIA = jeu.minimax_avec_elagage(1);
+                int[] mainIA = elagage ? jeu.minimax_avec_elagage(profondeur) : jeu.minimax(profondeur);
                 Instant fin = Instant.now();
                 Duration tempsCalcul = Duration.between(debut, fin);
                 System.out.println("Temps de calcul ia joueur noir : "+tempsCalcul.toMillis()+" ms");
@@ -182,7 +177,7 @@ public class Main {
             } else {
                 System.out.println();
                 Instant debut = Instant.now();
-                int[] mainIA = jeu.minimax_avec_elagage(5);
+                int[] mainIA = elagage ? jeu.minimax_avec_elagage(profondeur) : jeu.minimax(profondeur);
                 Instant fin = Instant.now();
                 Duration tempsCalcul = Duration.between(debut, fin);
                 System.out.println("temps de calcul ia blanc :" + tempsCalcul.toMillis()+" ms");
@@ -221,9 +216,62 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        //jeuEntreDeuxHumaines();
-        //jeuEntreHumaineEtMachine();
-        jeuEntreDeuxMachines();
+        Scanner scanner = new Scanner(System.in);
+        System.out.println("====================================");
+        System.out.println("         ♟ BIENVENUE AU JEU ♟       ");
+        System.out.println("====================================");
+        System.out.println("1. Humain vs Humain");
+        System.out.println("2. Humain vs IA");
+        System.out.println("3. IA vs IA");
+        System.out.println("0. Quitter");
+        System.out.print("Choisissez une option: ");
+
+        int choix = scanner.nextInt();
+        boolean elagage = false;
+        int profondeur = 4;
+
+        switch (choix) {
+            case 1:
+                jeuEntreDeuxHumaines();
+                break;
+            case 2:
+                elagage = demanderElagage(scanner);
+                profondeur = demanderProfondeur(scanner);
+                jeuEntreHumaineEtMachine(elagage, profondeur);
+                break;
+            case 3:
+                elagage = demanderElagage(scanner);
+                profondeur = demanderProfondeur(scanner);
+                jeuEntreDeuxMachines(elagage, profondeur);
+                break;
+            case 0:
+                System.out.println("👋 Merci d'avoir joué !");
+                break;
+            default:
+                System.out.println("❌ Option invalide. Relancez le programme.");
+        }
+
+        scanner.close();
     }
+
+
+    public static boolean demanderElagage(Scanner scanner) {
+        System.out.println("Souhaitez-vous que l'IA utilise l'élagage alpha-bêta ? (o/n)");
+        char reponse = scanner.next().toLowerCase().charAt(0);
+        return reponse == 'o';
+    }
+
+    public static int demanderProfondeur(Scanner scanner) {
+        System.out.println("Quelle profondeur souhaitez-vous utiliser pour l'IA ?");
+        System.out.print("👉 Entrez un entier positif (ex: 4): ");
+        int profondeur = scanner.nextInt();
+        while (profondeur <= 0) {
+            System.out.print("Veuillez entrer un entier **positif** pour la profondeur: ");
+            profondeur = scanner.nextInt();
+        }
+        return profondeur;
+    }
+
+
 
 }
